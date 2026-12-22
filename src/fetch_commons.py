@@ -21,8 +21,10 @@ for a in sys.argv[2:]:
     if "imageinfo" not in pg: print("MISSING",t); continue
     i=pg["imageinfo"][0]; m=i["extmetadata"]; g=lambda k:re.sub("<[^>]+>","",m.get(k,{}).get("value","")).strip()
     u=i["url"]
-    if w or i["width"]>4000:
+    std=[x for x in (3840,1920,1280,960) if x<i["width"]]
+    if not w and std: w=str(std[0])
+    if w:
         time.sleep(3); q["iiurlwidth"]=w or "3840"; u=list(json.loads(get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(q)))["query"]["pages"].values())[0]["imageinfo"][0]["thumburl"]
     b=get(u); open(p,"wb").write(b)
     cr[n]=dict(file=os.path.basename(p),title=t,page=i["descriptionurl"],artist=g("Artist")[:200],date=g("DateTimeOriginal")[:60],licence=g("LicenseShortName"),credit=g("Credit")[:200],desc=g("ImageDescription")[:300])
-    json.dump(cr,open(cj,"w",encoding="utf8"),ensure_ascii=False,indent=1); print(n,len(b)//1024,"KB",i["width"],i["height"],g("LicenseShortName"),flush=True); time.sleep(12)
+    json.dump(cr,open(cj,"w",encoding="utf8"),ensure_ascii=False,indent=1); print(n,len(b)//1024,"KB",i["width"],i["height"],g("LicenseShortName"),flush=True); time.sleep(20)
