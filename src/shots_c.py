@@ -81,9 +81,9 @@ def s30():   # Wall Street collapses: the line falls through the crowd
     s.cam=cam([(69.2,(-3.6,2.5,5.2),(-2.6,3.2,-1)),(70.13,(.1,1.35,5.0),(.5,1.75,-1)),(71.8,(.55,1.0,5.9),(.35,1.75,-2))],shake=.004,hits=[(b,1.8)],fov=46,fstop=.32,focus=5.5); return s
 @shot
 def s31():   # the new money dries up
-    s=_ring(71.2,73.6,lambda t:1-ss(71.5,72.65,t),shT=(-.010,.002,.022),sat=1.0,expo=1.05); s.lights=[Light((0,7.5,1.5),(0,0,0),(1.,.80,.56),lambda t:15*(1-.90*ss(72.0,72.7,t)),.5,80,.6,ref=6.),rim((6,3.5,-6),(0,.8,0),p=15,ref=7.),rim((-6,3,-4),(0,.8,0),p=6,ref=7.)]; s.dust=[dust(220,(-5,.1,-5),(5,4,5)),ash(80,(-4,0,-4),(4,3,4),2,(.004,.010),.3)]
+    s=_ring(71.2,73.6,lambda t:1-ss(71.5,72.65,t),shT=(-.010,.002,.022),sat=1.0,expo=1.05); s.lights=[Light((0,7.5,1.5),(0,0,0),(1.,.80,.56),lambda t:15*(1-.90*ss(72.0,72.7,t)),.5,80,.6,ref=6.),rim((6,3.5,-6),(0,.8,0),p=7.5,ref=7.),rim((-6,3,-4),(0,.8,0),p=6,ref=7.)]; s.dust=[dust(220,(-5,.1,-5),(5,4,5)),ash(80,(-4,0,-4),(4,3,4),2,(.004,.010),.3)]
     b=72.62; s.add(coin(.265,.05),coinM(),lambda t:(lambda k:M((.6*k,.035+.265*math.sin(math.radians(66*k**.55)),1.4+.5*k),(0,-(t-71)*(260+520*(1-k)),0))@R('x',66*k**.55)@R('y',t*400))(cl((b-t)/1.4)))
-    s.cam=cam([(71.2,(2.7,2.9,5.4),(.2,.8,.2),dict(focus=5.4)),(73.6,(.7,.62,4.2),(.12,.40,.6),dict(focus=2.8))],shake=.002,fov=44,fstop=.28); return s
+    s.cam=cam([(71.2,(2.7,2.9,5.4),(.2,.8,.2),dict(focus=5.4,fstop=.30)),(73.6,(.7,.62,4.2),(.12,.40,.6),dict(focus=2.8,fstop=.75))],shake=.002,fov=44); return s
 @shot
 def s32():   # alone in the palace at night
     s=new(73.0,75.9,dome=((.018,.026,.050),(.006,.007,.010)),envI=0.,fog=(.04,0,.15,.6),center=(0,1.6,0),radius=8,expo=1.45,**{**COLD,'sat':1.25}); s.fog_lit=.16; s.fog_far=12; s.add(photo_mesh('palace_board',7.6,2.6,nx=360),photo('palace_board',cut=False,gray=1.,gam=1.25,gain=.62,tint=(.62,.78,1.),rough=.8),M((0,2.7,-4.2)))

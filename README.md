@@ -29,7 +29,7 @@ python src/render.py part.mp4 0 90 -w 1280 -n 16                     # frames 0â
 python src/render.py film.mp4 0 3600 -w 3840 -n 48                   # the whole film on one machine
 ```
 
-Rendering at full quality takes about half a minute per frame on a 4-core CPU, so the final was made with the `render` workflow in `.github/workflows/render.yml`: 40 chunks on 20 machines. Then:
+Rendering at full quality takes about a minute per frame on a 4-core CPU, so the final was made with the `render` workflow in `.github/workflows/render.yml`: 40 chunks on 20 machines, a little over three hours. The same workflow has a `proof` input that renders 4K stills only. Then:
 
 ```bash
 python src/join.py <folder with c00.mp4 â€¦ c39.mp4> out/The_Match_King_4K.mp4
