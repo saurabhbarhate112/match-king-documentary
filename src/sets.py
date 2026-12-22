@@ -63,7 +63,10 @@ BURN="""
 PHOTO="s.spec=.55; float g_=dot(s.base,vec3(.3,.6,.1)); s.base=mix(s.base,g_*uBase.rgb,P0.x); s.base=pow(s.base,vec3(max(P0.y,.01)))*P0.z;"
 # ---------------------------------------------------------------- materials
 tex=lambda n:dict(tex=A('tex',n+'_diff.jpg'),nrm=A('tex',n+'_nor.jpg'),arm=A('tex',n+'_arm.jpg'))
-def wood(name='dark_wood',tile=2.,**k): d=dict(rough=.75,tile=(tile,tile,0,0),base=(.75,.68,.62)); d.update(k); return Mat(**tex(name),**d)
+def wood(name='dark_wood',tile=2.,**k):
+    d=dict(rough=.75,tile=(tile,tile,0,0),base=(.75,.68,.62)); d.update(k)
+    if name.startswith('rosewood'): d['surface']='s.base=mix(vec3(dot(s.base,vec3(.45,.4,.15))),s.base,.52);'+d.get('surface','')   # brown it down: the scan is very red
+    return Mat(**tex(name),**d)
 def doc(name,**k): d=dict(tex=A('papers',name),nrm=A('papers','fibre_nor.jpg'),rough=.82,trans=.25,bump=.7); d.update(k); return Mat(**d)
 brass=lambda **k:Mat(**{**dict(base=(.86,.60,.25),metal=1.,rough=.28),**k}); black=lambda **k:Mat(**{**dict(base=(.012,.012,.014),rough=.22),**k}); steel=lambda **k:Mat(**{**dict(base=(.52,.53,.55),metal=1.,rough=.36),**k}); gold=lambda **k:Mat(**{**dict(base=(1.,.68,.28),metal=1.,rough=.24),**k})
 def photo(name,cut=True,gray=.0,gam=1.,gain=1.,tint=(1,1,1),extra='',**k): return Mat(tex=A('photos',('cut_' if cut else '')+name+('.png' if cut else '.jpg')),use_alpha=cut,surface=PHOTO+extra,p0=(gray,gam,gain,0),base=tint,**{**dict(rough=.62,trans=.0),**k})

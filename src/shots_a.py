@@ -146,7 +146,7 @@ def s11():   # rivals fall like dominoes
         out=[]
         for i in range(n): a=th(t,i); out.append(T(i*g+d/2,0,math.sin(i*.33)*.10)@R('z',-math.degrees(a))@T(-d/2,h/2,0)@R('y',-90))
         return np.array(out)
-    box_block(s,xf,np.c_[(np.arange(n)*3+1)%8,np.zeros((n,3))],w,h,d)
+    box_block(s,xf,np.c_[np.array([1,4,7,2,5,0,3,1])[np.arange(n)%8],np.zeros((n,3))],w,h,d)
     s.lights=[Light(lambda t:(cx(t)-4.2,3.8,3.6),lambda t:(cx(t)+.6,.5,0),(1.,.72,.42),12,.4,70,.6,ref=5.),Light(lambda t:(cx(t)+4.,2.6,-3.2),lambda t:(cx(t),.7,0),(.42,.6,1.),11,.4,80,.6,ref=4.5)]
     cx=lambda t:-.3+(t-23.42)/.205*g*.93; s.lights=[Light(lambda t:(cx(t)-4.2,3.8,3.6),lambda t:(cx(t)+.6,.5,0),(1.,.72,.42),12,.4,70,.6,ref=5.),Light(lambda t:(cx(t)+4.,2.6,-3.2),lambda t:(cx(t),.7,0),(.42,.6,1.),11,.4,80,.6,ref=4.5)]
     s.dust=[dust(420,(-2,.05,-2),(16,2.8,3.4))]+[sparks(26,DT[i]+.34,DT[i]+.38,((i+1.35)*g,.06,.2),(.9,.35,.6),.45,(.25,.6),.8,(.003,.008),(.8,.7,.6),.55,20+i) for i in range(1,14)]
@@ -156,7 +156,7 @@ def s12():   # the whole wall turns to one brand
     s=new(26.0,28.7,dome=((.022,.026,.040),(.014,.010,.007)),envI=.35,fog=(.02,0,.3,.5),center=(0,2.6,0),radius=9,expo=.95,**WARM); s.fog_lit=.07; s.add(grid(24,14,plane='xz'),wood('old_wood_floor',4.,base=(.40,.33,.28)),T(0,0,3))
     w,h,d=1.0,1.46,.42; nx,ny=15,6; gx,gy=np.meshgrid(np.arange(nx)-(nx-1)/2,np.arange(ny)); P=np.c_[gx.ravel()*1.06,gy.ravel()*1.52+.76,np.zeros(gx.size)]; r=np.hypot(P[:,0],(P[:,1]-3.0)*1.1); q=rs_(6); t0=26.35+r*.115+q.uniform(0,.06,len(P))
     def xf(t): k=np.clip((t-t0)/.42,0,1); k=k*k*(3-2*k); return inst(P+np.c_[np.zeros(len(P)),np.zeros(len(P)),np.sin(k*np.pi)*.55],k*np.pi)
-    box_block(s,xf,np.c_[q.randint(0,8,len(P)),np.zeros((len(P),3))],w,h,d,back='label_p.jpg'); s.add(box(17,.10,1.,.01),wood('dark_wood',2.),np.array([T(0,-.05+j*1.52-.0,-.2) for j in range(7)])@np.eye(4)); s.add(grid(26,14),Mat(base=(.02,.018,.018)),T(0,5,-.6))
+    box_block(s,xf,np.c_[np.array([0,1,2,3,4,5,7,7])[q.randint(0,8,len(P))],np.zeros((len(P),3))],w,h,d,back='label_p.jpg'); s.add(box(17,.10,1.,.01),wood('dark_wood',2.),np.array([T(0,-.05+j*1.52-.0,-.2) for j in range(7)])@np.eye(4)); s.add(grid(26,14),Mat(base=(.02,.018,.018)),T(0,5,-.6))
     portrait(s,'ivar_1930',4.9,M((.1,2.25,2.7)),.10,gray=.85,gam=1.25,gain=.62,tint=(1,.94,.86)); on=lambda t:.10+.90*ss(27.15,27.65,t)
     s.lights=[Light((-5.,6.2,7.5),(0,2.6,0),(1.,.72,.44),12,.6,62,.6,ref=7.),flame_light((-2.6,1.4,5.6),(0,2.8,2.8),lambda t:1.8*on(t),ref=3.,size=.3,angle=100),rim((4.6,5.6,1.2),(.1,3.,2.8),p=9,ref=4.5),rim((-4.6,5.6,1.0),(.1,3.,2.8),(1.,.55,.25),7,ref=4.5)]; s.dust=[dust(320,(-5,0,.6),(5,6,7),(.003,.008))]
     s.cam=cam([(26.0,(-3.4,3.3,6.2),(-1.4,3.0,0)),(28.7,(.8,2.35,9.4),(.1,3.05,.8))],shake=.002,hits=[(27.59,.35)],fov=42,fstop=.30,focus=7.2); return s

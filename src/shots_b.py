@@ -69,7 +69,7 @@ def s18():   # the price: every match sold in your country; the seal comes down
     s.add(lathe([(0,.0),(.385,0),(.42,.03),(.40,.075),(.335,.085),(.32,.045),(0,.045)],56),Mat(base=(.46,.018,.016),rough=.28,surface="s.N=normalize(s.N+.4*vec3(vn(opos.xz*9.)-.5,0,vn(opos.xz*9.+7.)-.5)*step(.3,length(opos.xz)));"),M(tuple(pt(.72,.76,.04))),vis=lambda t:t>K-.02)
     s.add(text3d('KT','AbrilFatface-Regular.ttf',.34,.05,.012),Mat(base=(.50,.022,.018),rough=.3),M(tuple(pt(.72,.785,.085)),(-90,8,0)),vis=lambda t:t>K)
     s.lights=[Light((-2.6,2.4,-1.6),(0,0,.4),(1.,.74,.45),5.2,.28,90,.6,ref=3.),rim((3,1.8,2.2),(0,0,.4),p=1.8,ref=3.2)]; s.dust=[dust(220,(-2,.1,-2),(2,2,3)),sparks(70,K,K+.03,tuple(pt(.72,.76,.1)),(0,.7,0),1.0,(.25,.7),1.5,(.003,.007),(.9,.8,.65),.9,8)]
-    s.cam=cam([(37.0,(-1.35,.85,.95),(-.95,.04,-.35),dict(focus=1.6)),(38.1,(-.55,.95,1.75),(-.45,.04,.35),dict(focus=1.7)),(38.9,(.55,1.15,2.75),(.45,.05,1.05),dict(focus=2.1)),(40.3,(.75,1.35,3.3),(.35,.05,.85),dict(focus=2.7))],shake=.003,hits=[(K,1.)],fov=38,fstop=.36); return s
+    s.cam=cam([(37.0,(-1.35,.85,.95),(-.95,.04,-.35),dict(focus=1.6)),(38.1,(-.55,.95,1.75),(-.45,.04,.35),dict(focus=1.7)),(38.9,(.55,1.15,2.75),(.45,.05,1.05),dict(focus=2.1)),(40.3,(.75,1.35,3.3),(.35,.05,.85),dict(focus=2.7))],shake=.003,hits=[(K,1.)],fov=38,fstop=.60); return s
 IG=dict(Poland=40.61,Greece=42.02,Hungary=43.02,France=44.19,Germany=46.72,Yugoslavia=47.45,Romania=47.6,Latvia=47.72,Lithuania=47.8,Estonia=47.9,Turkey=48.0)
 def _map():
     s=new(39.9,49.2,dome=((.016,.020,.034),(.008,.006,.005)),envI=.10,env='brown_photostudio_02',fog=(.03,0,.4,.6),center=(0,.4,0),radius=8,expo=1.15,**WARM); s.fog_lit=.10; s.fog_far=14; g=lambda k,t:ss(IG[k],IG[k]+.45,t)*(1+1.2*math.exp(-max(0,t-IG[k])*4))
