@@ -126,14 +126,14 @@ uniform vec4 uFog; /* density,height,falloff,noise */ uniform vec3 fogCol; unifo
 """ + SURF + """
 out vec4 frag;
 float shadow(int i,vec3 p,vec2 o){
-  vec4 q=lVP[i]*vec4(p,1.); if(q.w<=0.) return 0.; vec3 c=q.xyz/q.w*.5+.5; if(c.z>1.) return 1.; c.xy+=o;
-  if(i==0) return texture(sh0,c); if(i==1) return texture(sh1,c); if(i==2) return texture(sh2,c); return texture(sh3,c);}
+  vec4 q=lVP[i]*vec4(p,1.); if(q.w<=0.) return 0.; if(q.w<.004) return 1.; vec3 c=q.xyz/q.w*.5+.5; if(c.z>1.||c.z<0.) return 1.; c.xy=clamp(c.xy+o,-1.,2.); /* at a light's own centre the lookup overflows: software GL returns NaN there */
+  float v=i==0?texture(sh0,c):i==1?texture(sh1,c):i==2?texture(sh2,c):texture(sh3,c); return (v>=0.&&v<=1.)?v:1.;}
 vec3 lightAt(int i,vec3 p,vec2 o,out vec3 L){
   vec3 d=lPos[i]-p; float r2=dot(d,d); L=d/sqrt(r2); float c=dot(-L,lDir[i]);
   float a=smoothstep(lPar[i].y,lPar[i].x,c); if(a<=0.) return vec3(0.);
   float ref=lPar[i].w; a*=ref*ref/(r2+.02*ref*ref);
   if(lPar[i].z>.5) a*=shadow(i,p,o); vec3 col=lCol[i]*a;
-  if(goboL==i){vec4 q=lVP[i]*vec4(p,1.); vec2 g=q.xy/q.w*.5+.5; col*=texture(gobo,g).rgb;}
+  if(goboL==i){vec4 q=lVP[i]*vec4(p,1.); if(q.w>.004){vec2 g=clamp(q.xy/q.w*.5+.5,-8.,8.); col*=texture(gobo,g).rgb;}}
   return col;}
 vec3 envS(vec3 d,float r){float a=atan(d.z,d.x)/6.2831853+envRot; return textureLod(env,vec2(a,acos(clamp(d.y,-1.,1.))/3.14159265),r*7.).rgb;}
 void main(){
@@ -163,6 +163,7 @@ void main(){
     float tr=exp(-od); if(blendMode==2) col*=tr; else col=col*tr+ins; if(blendMode==1) col=mix(col,ins+s.base*tr,0.);
   }
   float coc=abs(1./max(dot(wpos-camPos,camF),.01)-1./uFocus.x)*uFocus.y;
+  if(!(abs(col.r)+abs(col.g)+abs(col.b)<1e7)) col=vec3(0.); /* never let one bad sample into the average */
   if(blendMode==1) frag=vec4(min(col,60.)*s.alpha,s.alpha); else if(blendMode==2) frag=vec4(min(col,60.)*s.alpha,0.); else frag=vec4(min(col,60.),coc);
 }
 """
@@ -180,7 +181,7 @@ uniform mat4 VP; uniform vec3 camPos,camF,camR,camU; uniform vec4 uFocus; unifor
 #define NL 4
 uniform int nL; uniform vec3 lPos[NL],lDir[NL],lCol[NL]; uniform vec4 lPar[NL]; uniform mat4 lVP[NL]; uniform sampler2DShadow sh0,sh1,sh2,sh3; uniform vec3 fogCol; uniform vec3 dustE;
 in vec2 in_q; in vec4 p_s; in vec4 p_c; out vec2 q; out vec4 c; out float soft;
-float shw(int i,vec3 p){vec4 k=lVP[i]*vec4(p,1.); if(k.w<=0.) return 0.; vec3 v=k.xyz/k.w*.5+.5; if(i==0) return textureLod(sh0,v,0.); if(i==1) return textureLod(sh1,v,0.); if(i==2) return textureLod(sh2,v,0.); return textureLod(sh3,v,0.);}
+float shw(int i,vec3 p){vec4 k=lVP[i]*vec4(p,1.); if(k.w<=0.) return 0.; if(k.w<.004) return 1.; vec3 v=k.xyz/k.w*.5+.5; if(v.z>1.||v.z<0.) return 1.; v.xy=clamp(v.xy,-1.,2.); float s=i==0?textureLod(sh0,v,0.):i==1?textureLod(sh1,v,0.):i==2?textureLod(sh2,v,0.):textureLod(sh3,v,0.); return (s>=0.&&s<=1.)?s:1.;}
 void main(){ vec3 p=p_s.xyz; float z=dot(p-camPos,camF); float coc=abs(1./max(z,.05)-1./uFocus.x)*uFocus.y*lens; /* fraction of height */
   float r=p_s.w/max(z,.05)*uFocus.z; float R2=max(r+coc*.5,.0006); soft=clamp(coc/(r+1e-5)*.3,0.,1.);
   vec3 L=dustE+fogCol; for(int i=0;i<nL;i++){vec3 d=lPos[i]-p; float r2=dot(d,d); vec3 n=d/sqrt(r2); float a=smoothstep(lPar[i].y,lPar[i].x,dot(-n,lDir[i]))*lPar[i].w*lPar[i].w/(r2+.02*lPar[i].w*lPar[i].w); if(a>0.&&lPar[i].z>.5) a*=shw(i,p); L+=lCol[i]*a*.5;}
@@ -188,7 +189,7 @@ void main(){ vec3 p=p_s.xyz; float z=dot(p-camPos,camF); float coc=abs(1./max(z,
   q=in_q; vec4 cp=VP*vec4(p,1.); gl_Position=cp+vec4(in_q*vec2(R2*2./asp,R2*2.)*cp.w,0.,0.); }
 """
 DUSTF = """#version 330
-in vec2 q; in vec4 c; in float soft; out vec4 frag; void main(){float r=length(q); if(r>1.) discard; float g=exp(-r*r*4.),d=smoothstep(1.,.86,r)*(.75+.25*smoothstep(.5,.95,r)); frag=vec4(min(c.rgb*mix(g*2.,d,soft),30.),0.);}
+in vec2 q; in vec4 c; in float soft; out vec4 frag; void main(){float r=length(q); if(r>1.) discard; float g=exp(-r*r*4.),d=smoothstep(1.,.86,r)*(.75+.25*smoothstep(.5,.95,r)); vec3 k=c.rgb*mix(g*2.,d,soft); if(!(abs(k.r)+abs(k.g)+abs(k.b)<1e7)) k=vec3(0.); frag=vec4(min(k,30.),0.);}
 """
 FSV = "#version 330\nin vec2 in_q; out vec2 uv; void main(){uv=in_q*.5+.5;gl_Position=vec4(in_q,0.,1.);}"
 

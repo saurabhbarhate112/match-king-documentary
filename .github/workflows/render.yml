@@ -8,6 +8,7 @@ on:
       crf:    {description: "x264 CRF", default: "18"}
       chunks: {description: "chunk list, e.g. all or 0,3,17", default: "all"}
       smoke:  {description: "smoke test only (one small frame of every shot)", type: boolean, default: false}
+      proof:  {description: "4K stills only: frame list 12,30,900 or every/<step>/<extra frame>", default: ""}
 permissions: {contents: read}
 jobs:
   plan:
@@ -29,7 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: smoke, path: work/smoke.jpg}
   chunk:
-    if: ${{ !inputs.smoke }}
+    if: ${{ !inputs.smoke && inputs.proof == '' }}
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -46,3 +47,19 @@ jobs:
           LP_NUM_THREADS=4 python src/render.py "$(printf 'c%02d.mp4' $I)" $((I*90)) $((I*90+90)) -w $W -n $N -crf $CRF
       - uses: actions/upload-artifact@v4
         with: {name: "chunk-${{ matrix.i }}", path: "c*.mp4", retention-days: 14, compression-level: 0}
+  proof:
+    if: ${{ inputs.proof != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}
+    steps:
+      - uses: actions/checkout@v4
+      - env: {F: "${{ inputs.proof }}", K: "${{ matrix.k }}"}
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq libegl1 libgl1 libgl1-mesa-dri libegl-mesa0 ffmpeg > /dev/null
+          pip install -q -r requirements.txt
+          LP_NUM_THREADS=4 python src/proof.py proof "$K" 20 "$F"
+      - uses: actions/upload-artifact@v4
+        with: {name: "proof-${{ matrix.k }}", path: "proof/*.jpg", retention-days: 5, compression-level: 0}
