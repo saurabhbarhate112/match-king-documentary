@@ -32,7 +32,10 @@ for b,t in TL.STARTS.items():
 vo=filt(vo,75); vo+=.30*(filt(vo,2600,6800)) ; vo+=.16*filt(vo,None,190)
 s_=filt(vo,5200,9500); e=env(s_,.004); vo-=s_*np.clip(1-db(-39)/np.maximum(e,1e-6),0,.72)[:,None]                       # de-ess
 e=np.maximum(env(vo,.012),1e-6); g=np.minimum(1,(e/db(-24))**(1/2.6-1)); g=uniform_filter1d(uniform_filter1d(g,int(.015*SR)),int(.015*SR)); vo*=g[:,None]   # 2.6:1 levelling
-vo*=db(-15.2-pyln.Meter(SR).integrated_loudness(vo)); talk=env(vo,.05)
+vo*=db(-15.2-pyln.Meter(SR).integrated_loudness(vo))
+ride=lambda P: 10**(np.interp(np.arange(N)/SR,[t for t,_ in P],[d for _,d in P])/20).astype('f4')[:,None]
+vo*=ride([(0,0),(98.74,0),(98.80,5),(99.05,5),(99.12,0),(103.78,0),(103.84,3.5),(104.12,3.5),(104.2,0),(120,0)])   # lift two swallowed phrase ends
+talk=env(vo,.05)
 k=int(.32*SR); act=(talk>db(-42)).astype("f4"); act=uniform_filter1d(act,k); act=np.clip(act*2.2,0,1); act=sosfiltfilt(butter(1,3.2,fs=SR,output="sos"),act)
 # ------------------------------------------------------------------ score: (film in, film out, track, source at film in, gain dB, fade in, fade out)
 CUES=[(0.0,14.6,"juggernaut",19.55,-1.0,1.6,.7),(13.6,40.3,"catalyst",20.92-.35,-.5,.35,.12),(40.05,57.55,"catalyst",80.92,-2.0,.03,.30),(57.25,69.98,"black_waltz",66.05,.5,.05,.10),(71.0,84.7,"cobalt",4.0,1.5,1.2,1.0),
@@ -137,6 +140,7 @@ fxg=db(-4.5); bedg=db(-3.)
 # short gaps of near silence make the reveals land
 for a,b,d in((69.93,70.10,-9),(85.2,85.9,-6),(95.95,96.02,-6),(104.62,104.82,-10),(111.93,112.05,-4)): i,j=int(a*SR),int(b*SR); g=np.ones(N); g[i:j]=db(d); g=sosfiltfilt(butter(1,14,fs=SR,output="sos"),g); mu*=g[:,None]; bed*=g[:,None]
 bed=.22*np.tanh(bed/.22); fx=.95*np.tanh(fx/.95)   # tame single crackles and stacked hits
+fx*=ride([(0,0),(98.62,0),(98.68,-10),(99.04,-10),(99.12,0),(103.72,0),(103.78,-7),(104.10,-7),(104.22,0),(120,0)])   # and hold the effects until just after them
 mix=vo+mu+fx*fxg+bed*bedg
 # ------------------------------------------------------------------ master
 low=filt(mix,None,120); side=(low[:,:1]-low[:,1:])/2; mix[:,0:1]-=side; mix[:,1:]+=side                                   # mono bass
