@@ -1,0 +1,8 @@
+.env
+work/
+out/
+research/*.html
+research/voices*
+assets/sfx/
+assets/music/
+__pycache__/

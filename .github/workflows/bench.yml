@@ -1,0 +1,17 @@
+name: bench
+on: workflow_dispatch
+jobs:
+  b:
+    runs-on: ubuntu-24.04
+    strategy: {fail-fast: false, matrix: {c: ["3840 16 CYCLES","3840 32 CYCLES","3840 64 CYCLES","2560 32 CYCLES","3840 16 EEVEE"]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.5.18}
+      - run: |
+          lscpu | grep -E "Model name|^CPU\(s\)"
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ --strip-components=1 -C ~/blender; }
+          sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 xvfb libgl1-mesa-dri > /dev/null
+          timeout 1500 xvfb-run -a ~/blender/blender -b --python src/bench/bench.py -- ${{ matrix.c }} | grep -E "BENCH|Error|error" || true
+      - uses: actions/upload-artifact@v4
+        with: {name: "bench-${{ strategy.job-index }}", path: bench_out}
