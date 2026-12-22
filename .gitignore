@@ -6,3 +6,7 @@ research/voices*
 assets/sfx/
 assets/music/
 __pycache__/
+assets/footage/
+*.part
+research/*.txt
+research/*.xml

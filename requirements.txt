@@ -1,0 +1,8 @@
+moderngl
+numpy
+opencv-python-headless
+fonttools
+shapely
+mapbox_earcut
+pygltflib
+pillow

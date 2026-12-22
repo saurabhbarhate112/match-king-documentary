@@ -122,7 +122,7 @@ uniform int nL; uniform vec3 lPos[NL],lDir[NL],lCol[NL]; uniform vec4 lPar[NL]; 
 uniform mat4 lVP[NL]; uniform sampler2DShadow sh0,sh1,sh2,sh3,shD; uniform sampler2D gobo; uniform int goboL;
 uniform vec3 domeDir; uniform mat4 domeVP; uniform vec3 domeUp,domeDn; uniform float domeW;
 uniform sampler2D env; uniform float envI, envRot;
-uniform vec4 uFog; /* density,height,falloff,noise */ uniform vec3 fogCol; uniform float fogLit; uniform float gJit; uniform int blendMode; uniform float fogScale;
+uniform vec4 uFog; /* density,height,falloff,noise */ uniform vec3 fogCol; uniform float fogLit; uniform float gJit,bias; uniform int blendMode; uniform float fogScale;
 """ + SURF + """
 out vec4 frag;
 float shadow(int i,vec3 p,vec2 o){
@@ -143,13 +143,13 @@ void main(){
   vec3 col=s.emit; vec2 so=(vec2(n0,n1)-.5)*.0016;
   if(blendMode<2){
     vec3 F0=mix(vec3(.04)*s.spec,s.base,s.metal),dif=s.base*(1.-s.metal); float nv=max(dot(s.N,V),1e-3),a=max(s.rough*s.rough,.004);
-    for(int i=0;i<nL;i++){ vec3 L; vec3 lc=lightAt(i,wpos+s.N*.004,so,L); if(lc.r+lc.g+lc.b<=1e-5) continue; float nl=dot(s.N,L);
+    for(int i=0;i<nL;i++){ vec3 L; vec3 lc=lightAt(i,wpos+s.N*bias,so,L); if(lc.r+lc.g+lc.b<=1e-5) continue; float nl=dot(s.N,L);
       if(s.trans>0.) col+=lc*dif*s.trans*max(-nl,0.)*vec3(1.,.82,.6);
       if(nl<=0.) continue; vec3 H=normalize(L+V); float nh=max(dot(s.N,H),0.),vh=max(dot(V,H),0.);
       float d=nh*nh*(a*a-1.)+1.; float D=a*a/(d*d+1e-7); float k=(s.rough+1.)*(s.rough+1.)/8.; float G=1./((nv*(1.-k)+k)*(nl*(1.-k)+k)*4.);
       vec3 F=F0+(1.-F0)*pow(1.-vh,5.); col+=lc*nl*(dif*(1.-F)+min(D*G,40.)*F); }
     float nd=dot(s.N,domeDir); vec3 dl=mix(domeDn,domeUp,domeDir.y*.5+.5); float vis=1.;
-    { vec3 c=(domeVP*vec4(wpos+s.N*.01,1.)).xyz*.5+.5; if(all(greaterThan(c,vec3(0.)))&&all(lessThan(c,vec3(1.)))) vis=texture(shD,c); }
+    { vec3 c=(domeVP*vec4(wpos+s.N*bias*1.6,1.)).xyz*.5+.5; if(all(greaterThan(c,vec3(0.)))&&all(lessThan(c,vec3(1.)))) vis=texture(shD,c); }
     col+=dif*dl*(max(nd,0.)+s.trans*.5*max(-nd,0.))*4.*vis*domeW;
     if(envI>0.){ vec3 rd=reflect(-V,s.N); vec4 r=s.rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a4=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y; vec2 ab=vec2(-1.04,1.04)*a4+r.zw;
       col+=envS(rd,s.rough)*envI*(F0*ab.x+ab.y*s.spec)*mix(vis,1.,.4); }
@@ -249,7 +249,7 @@ ev = lambda f, t: f(t) if callable(f) else f
 class Engine:
     def __init__(s, w, h, shadow=2048):
         kw = dict(backend='egl') if sys.platform.startswith('linux') else {}
-        s.ctx = moderngl.create_standalone_context(require=330, **kw); s.w, s.h = w, h
+        s.ctx = moderngl.create_standalone_context(require=330, **kw); s.w, s.h = w, h; s.ctx.gc_mode = 'context_gc'; s.soft = 'llvmpipe' in s.ctx.info['GL_RENDERER'].lower()
         c = s.ctx; s.progs, s.tex = {}, {}
         s.col = c.texture((w, h), 4, dtype='f2'); s.fbo = c.framebuffer([s.col], c.depth_renderbuffer((w, h)))
         s.acc = c.texture((w, h), 4, dtype='f4'); s.afbo = c.framebuffer([s.acc])
@@ -284,8 +284,7 @@ class Engine:
         s.tex[k] = t; s.keep = getattr(s, 'keep', []); s.keep.append(img); return t
 
     def free(s):
-        for t in s.tex.values(): t.release()
-        s.tex = {}; s.keep = []
+        s.tex = {}; s.keep = []; import gc; gc.collect(); s.ctx.gc()
 
     def prog(s, mat, kind):
         k = (kind, mat.deform, mat.surface)
@@ -329,7 +328,7 @@ class Engine:
         for i, (nm, x) in enumerate((('tBase', m.tex), ('tNrm', m.nrm), ('tArm', m.arm), ('tAux', m.aux), ('tAux2', m.aux2))):
             if nm in p:
                 x = ev(x, t) if callable(x) else x
-                (e(x) if x is not None else w).use(6 + i); p[nm].value = 6 + i
+                (e(x, repeat=not (isinstance(x, str) and 'cut_' in x)) if x is not None else w).use(6 + i); p[nm].value = 6 + i
         s.setu(p, uBase=(*ev(m.base, t), float(ev(m.alpha, t))), uMat=(m.rough, m.metal, m.trans, m.bump), uEmit=tuple(map(float, ev(m.emit, t))), uTile=tuple(map(float, ev(m.tile, t))),
                uHas=(int(m.tex is not None), int(m.nrm is not None), int(m.arm is not None), int(m.use_alpha)), time=float(t), smp=smp, lodb=-.6)
         for nm in ('p0', 'p1'):
@@ -377,8 +376,9 @@ class Engine:
             Dv, *_ = look(np.array(sc.center) + dd * sc.radius * 2, sc.center, up=(.01, 1, .02)); dm = ortho(sc.radius, .1, sc.radius * 4) @ Dv
             s._depth(4, dm, casters, tt, i)
             U.update(domeDir=dd, domeVP=dm, domeUp=tuple(ev(sc.dome_up, tt)), domeDn=tuple(ev(sc.dome_dn, tt)), domeW=float(ev(sc.dome_w, tt)))
-            U.update(camPos=e2, camF=f, uFocus=focu, uFog=tuple(map(float, ev(sc.fog, tt))), fogCol=tuple(map(float, ev(sc.fog_col, tt))), fogLit=float(ev(sc.fog_lit, tt)), fogScale=float(sc.fog_far), envI=float(ev(sc.env_i, tt)) if sc.env is not None else 0., envRot=float(sc.env_rot), VP=VP)
+            U.update(camPos=e2, camF=f, uFocus=focu, uFog=tuple(map(float, ev(sc.fog, tt))), fogCol=tuple(map(float, ev(sc.fog_col, tt))), fogLit=float(ev(sc.fog_lit, tt)), fogScale=float(sc.fog_far), bias=float(getattr(sc,'bias',max(.004,.0014*sc.radius))), envI=float(ev(sc.env_i, tt)) if sc.env is not None else 0., envRot=float(sc.env_rot), VP=VP)
             # main pass
+            if not s.soft: s.ctx.finish()  # keep each GPU batch short (driver watchdog)
             s.fbo.use(); bg = ev(sc.bg, tt); s.fbo.clear(*bg, 0., depth=1.); c.enable(moderngl.DEPTH_TEST); c.disable(moderngl.BLEND)
             for k, nm in enumerate(('sh0', 'sh1', 'sh2', 'sh3', 'shD')): s.sh[k][0].use(k)
             if sc.env is not None: s.texture(sc.env).use(11)

@@ -1,0 +1,48 @@
+# Renders the film in 40 three-second chunks (20 at a time) and joins them.
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      width:  {description: "frame width", default: "3840"}
+      n:      {description: "passes per frame", default: "48"}
+      crf:    {description: "x264 CRF", default: "18"}
+      chunks: {description: "chunk list, e.g. all or 0,3,17", default: "all"}
+      smoke:  {description: "smoke test only (one small frame of every shot)", type: boolean, default: false}
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: {list: "${{ steps.p.outputs.list }}"}
+    steps:
+      - id: p
+        env: {C: "${{ inputs.chunks }}"}
+        run: python3 -c "import os,json; c=os.environ['C'].strip(); L=list(range(40)) if c=='all' else [int(x) for x in c.split(',')]; print('list='+json.dumps(L))" >> "$GITHUB_OUTPUT"
+  smoke:
+    if: inputs.smoke
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq libegl1 libgl1 libgl1-mesa-dri libegl-mesa0 ffmpeg > /dev/null
+          pip install -q -r requirements.txt
+          mkdir -p work; LP_NUM_THREADS=4 python src/smoke.py work/smoke.jpg
+      - uses: actions/upload-artifact@v4
+        with: {name: smoke, path: work/smoke.jpg}
+  chunk:
+    if: ${{ !inputs.smoke }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {i: "${{ fromJSON(needs.plan.outputs.list) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - env: {W: "${{ inputs.width }}", N: "${{ inputs.n }}", CRF: "${{ inputs.crf }}", I: "${{ matrix.i }}"}
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq libegl1 libgl1 libgl1-mesa-dri libegl-mesa0 ffmpeg > /dev/null
+          pip install -q -r requirements.txt
+          LP_NUM_THREADS=4 python src/render.py "$(printf 'c%02d.mp4' $I)" $((I*90)) $((I*90+90)) -w $W -n $N -crf $CRF
+      - uses: actions/upload-artifact@v4
+        with: {name: "chunk-${{ matrix.i }}", path: "c*.mp4", retention-days: 14, compression-level: 0}

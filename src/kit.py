@@ -65,7 +65,9 @@ def _glyphs(txt, font, track=0.):
             elif op == 'curveTo':
                 P = [p0, *a]; cur += [tuple(sum(b * q[k] for b, q in zip(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3), P)) for k in (0, 1)) for t in np.linspace(0, 1, 11)[1:]]; p0 = a[-1]
             elif op == 'qCurveTo':
-                pts = list(a); 
+                pts = list(a)
+                if pts[-1] is None:
+                    pts = pts[:-1]; p0 = ((pts[-1][0] + pts[0][0]) / 2, (pts[-1][1] + pts[0][1]) / 2); cur = [p0]; pts = pts + [p0]
                 for i in range(len(pts) - 1):
                     c = pts[i]; e = pts[i + 1] if i == len(pts) - 2 else ((c[0] + pts[i + 1][0]) / 2, (c[1] + pts[i + 1][1]) / 2)
                     cur += [tuple((1 - t) ** 2 * p0[k] + 2 * t * (1 - t) * c[k] + t * t * e[k] for k in (0, 1)) for t in np.linspace(0, 1, 9)[1:]]; p0 = e

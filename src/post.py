@@ -24,8 +24,8 @@ void main(){ vec2 d=uv-.5; float r2=dot(d*vec2(1.,.72),d*vec2(1.,.72));
  vec2 o=d*r2*ca; vec3 c=vec3(smp(uv+o).r,smp(uv).g,smp(uv-o).b);
  vec3 bl=texture(b0,uv).rgb; vec3 wide=texture(b1,uv).rgb; c+=bl*bloom+wide*vec3(1.,.32,.10)*hal+wide*hazeB;
  float lk=0.; if(leak>0.){vec2 q=(uv-leakP)*vec2(1.,.6); lk=exp(-dot(q,q)*5.)*(.6+.6*fbm(uv*2.+time*.15)); c+=leakC*lk*leak;}
- c*=expo*(1.-vig*smoothstep(.05,.42,r2)); c=c+flash;
- c=agxI(agx(c)); c=clamp(c,0.,1.);
+ c*=.66*expo*(1.-vig*smoothstep(.05,.42,r2)); c=c+flash;
+ c=agxI(agx(c)); c=clamp(c,0.,1.); c=pow(c,vec3(1.28))*1.05;
  c=pow(c,vec3(1.)/gam)*gain+lift*(1.-c); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,sat);
  c+=shT*(1.-smoothstep(0.,.5,l))+hiT*smoothstep(.45,1.,l); c=mix(c,c*c*(3.-2.*c),con); c=clamp(c*fade,0.,1.); f=vec4(c,1.);}"""
 FINAL = """#version 330
@@ -58,8 +58,8 @@ void main(){ vec2 u=uv+weave; vec3 c; vec2 s=vec2(uv.x*asp,uv.y);
  if(bars>0.) c*=step(bars,uv.y)*step(uv.y,1.-bars);
  c+=(h21(uv*res+time*61.)-.5)/255.; f=vec4(clamp(c,0.,1.),1.); }"""
 
-DEF = dict(expo=1., bloom=.07, hal=.05, ca=.012, vig=.55, sat=1.12, con=.35, leak=0., smooth_=.14, flash=0., fade=1., lift=(0., 0., 0.), gam=(1., 1., 1.), gain=(1., 1., 1.),
-           shT=(-.004, .001, .010), hiT=(.018, .004, -.022), leakC=(1., .35, .08), leakP=(1.05, .7), hazeB=.012)
+DEF = dict(expo=1., bloom=.045, hal=.035, ca=.010, vig=.62, sat=1.30, con=.45, leak=0., smooth_=.14, flash=0., fade=1., lift=(0., 0., 0.), gam=(1., 1., 1.), gain=(1., 1., 1.),
+           shT=(-.004, .001, .010), hiT=(.018, .004, -.022), leakC=(1., .35, .08), leakP=(1.05, .7), hazeB=.004)
 
 
 class Post:
