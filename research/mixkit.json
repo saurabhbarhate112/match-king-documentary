@@ -1074,7 +1074,8 @@
 "t": "Arcade game jump coin",
 "d": "0:01",
 "tags": [
-"coin"
+"coin",
+"click"
 ]
 },
 "1989": {
@@ -1529,7 +1530,8 @@
 "t": "Reporters crowd and camera flashes",
 "d": "0:16",
 "tags": [
-"crowd"
+"crowd",
+"camera"
 ]
 },
 "485": {
@@ -2782,14 +2784,16 @@
 "t": "Gear metallic lock sound",
 "d": "0:01",
 "tags": [
-"metal"
+"metal",
+"click"
 ]
 },
 "2857": {
 "t": "Gear fast lock tap",
 "d": "0:01",
 "tags": [
-"metal"
+"metal",
+"click"
 ]
 },
 "2160": {
@@ -3805,6 +3809,308 @@
 "d": "0:01",
 "tags": [
 "swoosh"
+]
+},
+"1133": {
+"t": "Camera shutter click",
+"d": "0:01",
+"tags": [
+"camera",
+"click"
+]
+},
+"1430": {
+"t": "Camera shutter hard click",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"1438": {
+"t": "Vintage camera shutter",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"1432": {
+"t": "Camera digital shutter",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"1440": {
+"t": "Classic camera click",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"1434": {
+"t": "Nikon camera shutter",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"1433": {
+"t": "Camera lens shutter",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"1437": {
+"t": "Camera lens autofocus",
+"d": "0:09",
+"tags": [
+"camera"
+]
+},
+"1431": {
+"t": "Camera long shutter",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"1436": {
+"t": "Camera auto focus",
+"d": "0:04",
+"tags": [
+"camera"
+]
+},
+"1439": {
+"t": "Camera closing lens",
+"d": "0:01",
+"tags": [
+"camera"
+]
+},
+"275": {
+"t": "Fast double click on mouse",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1109": {
+"t": "Select click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"900": {
+"t": "Sci fi click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2531": {
+"t": "Typing on a laptop keyboard",
+"d": "0:19",
+"tags": [
+"click"
+]
+},
+"3124": {
+"t": "Modern technology select",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2568": {
+"t": "Cool interface click tone",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1113": {
+"t": "Mouse click close",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2585": {
+"t": "On or off light switch tap",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1660": {
+"t": "Handgun click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1125": {
+"t": "Typewriter soft click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1117": {
+"t": "Classic click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2577": {
+"t": "Interface device click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"269": {
+"t": "Quick win video game notification",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1124": {
+"t": "Plastic bubble click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1137": {
+"t": "Old camera shutter click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2569": {
+"t": "Negative tone interface tap",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2997": {
+"t": "Clear mouse clicks",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1120": {
+"t": "Modern click box check",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1131": {
+"t": "Mechanical tool click",
+"d": "0:04",
+"tags": [
+"click"
+]
+},
+"211": {
+"t": "Retro arcade casino notification",
+"d": "0:04",
+"tags": [
+"click"
+]
+},
+"1119": {
+"t": "Hard typewriter click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"1110": {
+"t": "Click error",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"221": {
+"t": "Positive interface beep",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2578": {
+"t": "Opening software interface",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"901": {
+"t": "Sci fi interface robot click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2995": {
+"t": "Stapling paper",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"265": {
+"t": "Quick positive video game notification interface",
+"d": "0:04",
+"tags": [
+"click"
+]
+},
+"1111": {
+"t": "Mouse hard clicking",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"2582": {
+"t": "Quick switch click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"237": {
+"t": "Video game retro click",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"902": {
+"t": "Water sci fi bleep",
+"d": "0:01",
+"tags": [
+"click"
+]
+},
+"234": {
+"t": "Video game mystery alert",
+"d": "0:01",
+"tags": [
+"click"
 ]
 }
 }
