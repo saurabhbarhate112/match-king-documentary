@@ -29,10 +29,17 @@ python src/render.py part.mp4 0 90 -w 1280 -n 16                     # frames 0â
 python src/render.py film.mp4 0 3600 -w 3840 -n 48                   # the whole film on one machine
 ```
 
-Rendering at full quality takes about a minute per frame on a 4-core CPU, so the final was made with the `render` workflow in `.github/workflows/render.yml`: 40 chunks on 20 machines, a little over three hours. The same workflow has a `proof` input that renders 4K stills only. Then:
+Rendering at full quality takes about a minute per frame on a 4-core CPU, so the final was made with the `render` workflow in `.github/workflows/render.yml`: 40 chunks on up to 20 machines, about seven and a half hours, after which a few chunks were corrected and rendered again. The same workflow has a `proof` input that renders 4K stills only. Then:
 
 ```bash
 python src/join.py <folder with c00.mp4 â€¦ c39.mp4> out/The_Match_King_4K.mp4
+```
+
+Two scripts check the finished file: size, frame timing, frozen frames, joins, loudness and peaks; and large-area flicker, with a limit of three flashes a second (modelled on WCAG 2.3.1, not a certified broadcast test).
+
+```bash
+python src/verify.py out/The_Match_King_4K.mp4
+python src/flash_check.py out/The_Match_King_4K.mp4
 ```
 
 Sound needs two extra packages, `scipy pyloudnorm soundfile`, and the music and effects, which are downloaded rather than redistributed here:

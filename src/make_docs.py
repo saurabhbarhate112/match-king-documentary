@@ -54,6 +54,7 @@ s48=("Congress; the Securities Act of 1933 lands and the gavel falls","crane dow
 s49=("From one match in Sweden, all Europe is drawn in flame","long pull-up","fire spreading, score swells"),
 s50=("Kreuger by the last match. On “dark” it goes out","almost still","music cut dead; smoke in silence"),
 s51=("THE MATCH KING, 1880 – 1932","drift","last low note"))
+PICK=dict(s34=78.93,s42=95.60,s43=99.07,s45=105.40,s47=108.40)   # more telling moments for the picture sheet
 SCR=json.load(open(os.path.join(R,"src","script.json"),encoding="utf8")); txt=lambda b:" ".join(w for w,_,_ in TL.W[b])
 SEC=[("Hook",0,13.95),("Protagonist and stakes",13.95,40.02),("Escalation",40.02,81.18),("Climax and revelation",81.18,112.14),("Conclusion",112.14,120)]
 def narr():
@@ -72,6 +73,6 @@ open(os.path.join(R,"docs","NARRATION.md"),"w",encoding="utf8").write(narr()); o
 if len(sys.argv)>1:
     import cv2,numpy as np; c=cv2.VideoCapture(sys.argv[1]); fps=c.get(5); T=[]
     for i,(t,s,k,l,p) in enumerate(EDIT):
-        z=EDIT[i+1][0] if i+1<len(EDIT) else 120; q=t+.62*(z-t); c.set(1,int(q*fps)); ok,im=c.read(); im=cv2.resize(im,(640,360),interpolation=cv2.INTER_AREA); cv2.rectangle(im,(0,332),(640,360),(0,0,0),-1); cv2.putText(im,f"{i+1:02d}  {f(q)}  {s}",(8,352),0,.55,(235,235,235),1,cv2.LINE_AA); T.append(im)
+        z=EDIT[i+1][0] if i+1<len(EDIT) else 120; q=PICK.get(s,t+.62*(z-t)); c.set(1,int(q*fps)); ok,im=c.read(); im=cv2.resize(im,(640,360),interpolation=cv2.INTER_AREA); cv2.rectangle(im,(0,332),(640,360),(0,0,0),-1); cv2.putText(im,f"{i+1:02d}  {f(q)}  {s}",(8,352),0,.55,(235,235,235),1,cv2.LINE_AA); T.append(im)
     while len(T)%5: T.append(np.zeros_like(T[0]))
     cv2.imwrite(os.path.join(R,"docs","storyboard.jpg"),np.vstack([np.hstack(T[i:i+5]) for i in range(0,len(T),5)]),[1,86])
