@@ -12,7 +12,8 @@ L=F.mean((1,2)); D=np.abs(np.diff(F,axis=0)).mean((1,2)); t=lambda i:round(t0+i/
 fr=[t(i+1) for i in np.where((D<.02)&(L[1:]>2.5))[0]]; ok(not fr,f"no frozen frames {fr[:8]}")
 bl=[t(i) for i in np.where(L<2.5)[0]]; print("      dark frames (mean < 2.5):",len(bl),(bl[0],bl[-1]) if bl else "")
 PLAN=[1.05,64.95,65.62,66.05,67.30,67.42,67.66,67.98,68.30]   # the match strike and the press cameras
-sp=[t(i) for i in range(1,len(F)-1) if not any(-.06<t0+i/R-c<.10 for c in PLAN) and abs(L[i]-(L[i-1]+L[i+1])/2)>9 and (L[i]-L[i-1])*(L[i]-L[i+1])>0 and not near(i)]; ok(not sp,f"no unplanned single-frame flashes {sp[:8]}")
+PLAN+=[79.98,104.70,104.80,104.87,108.80]   # looked at frame by frame: a bond falls past the lens, rubble crosses it, the camera jolts on the slam
+sp=[t(i) for i in range(1,len(F)-1) if not any(-.06<t0+i/R-c<.10 for c in PLAN) and abs(L[i]-(L[i-1]+L[i+1])/2)>9 and (L[i]-L[i-1])*(L[i]-L[i+1])>0 and not near(i)]; ok(not sp,f"no unplanned single-frame flashes {sp}")
 j=[(t(k),round(float(D[k-1]/max(np.median(np.r_[D[k-5:k-1],D[k:k+4]]),.3)),1)) for k in range(90,len(F)-5,90) if not near(k,.35)]; b=[x for x in j if x[1]>2.6]; ok(not b,f"chunk joins are seamless ({len(j)} checked) {b}")
 if a and want==3600:
     e=subprocess.run(["ffmpeg","-nostats","-i",f,"-af","ebur128=peak=true","-f","null","-"],capture_output=True,text=True,encoding="utf8",errors="replace").stderr; I=float(re.findall(r"I:\s+(-?[\d.]+) LUFS",e)[-1]); K=float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS",e)[-1]); ok(abs(I+14)<.5,f"loudness {I} LUFS"); ok(K<=-.9,f"true peak {K} dBTP")
