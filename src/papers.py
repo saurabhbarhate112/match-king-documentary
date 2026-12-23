@@ -1,7 +1,7 @@
 """Period documents drawn from scratch (PIL/OpenCV). Headlines and figures follow the sources in docs/SOURCES.md.
 Newspapers, bonds and contracts are RECREATIONS, not scans."""
 import sys,os,math,random,json,numpy as np,cv2
-from PIL import Image,ImageDraw,ImageFont,ImageFilter
+from PIL import Image,ImageChops,ImageDraw,ImageFont,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F=lambda n,s:ImageFont.truetype(os.path.join(R,"assets/fonts",n),int(s)); O=lambda n:os.path.join(R,"assets/papers",n)
 OS,OB,OI="OldStandard-Regular.ttf","OldStandard-Bold.ttf","OldStandard-Italic.ttf"
 def noise(w,h,s,seed,oct=4):
@@ -113,10 +113,18 @@ def ledger():
             d.text((110,y-22),str(1+i),font=ft,fill=200); d.text((275,y-22),items[(i*5+k*3)%12],font=ft,fill=235)
             for x in(1455,1800): d.text((x,y-16),f"{r.randint(1,99)} {r.randint(0,999):03d} {r.randint(0,999):03d}",font=F("Italianno-Regular.ttf",88),fill=235,anchor="ra")
         ink(im,T,(26,30,66),.15,16).save(O(f"ledger{k}.jpg"),quality=93)
+def pen_I(T,x,y,h):
+    """a handwritten capital I with a bar at the top and the foot: the script font's own I reads as a J"""
+    k=4; L=Image.new("L",(int(h*1.3)*k,int(h*1.3)*k),0); d=ImageDraw.Draw(L); o=h*.15
+    def stroke(P,w0,w1):   # cubic stroke whose width swells from w0 to w1 and back
+        for i in range(401):
+            a=i/400; c=[(1-a)**3*P[0][j]+3*(1-a)**2*a*P[1][j]+3*(1-a)*a*a*P[2][j]+a**3*P[3][j] for j in(0,1)]; r=h*(w0+(w1-w0)*math.sin(math.pi*a)**1.2)*k/2; X,Y=(c[0]*h+o)*k,(c[1]*h+o)*k; d.ellipse((X-r,Y-r,X+r,Y+r),fill=240)
+    stroke([(.52,.05),(.44,.36),(.33,.66),(.24,.97)],.030,.075); stroke([(.24,.12),(.38,.02),(.62,.09),(.84,.00)],.022,.045); stroke([(-.04,1.01),(.12,.92),(.32,1.03),(.56,.93)],.022,.045)
+    L=L.resize((L.width//k,L.height//k),Image.LANCZOS); T.paste(ImageChops.lighter(T.crop((x,y,x+L.width,y+L.height)),L),(x,y))
 def letter():
     W,H=1900,2400; im=paper(W,H,(234,226,206),71,.12); L=Image.new("L",(W,H),0); d=ImageDraw.Draw(L); ctext(d,150,"5, AVENUE VICTOR EMMANUEL III",OS,52,W,track=9); ctext(d,225,"PARIS",OS,44,W,track=14); im=ink(im,L,(60,52,50),.2,17); T=Image.new("L",(W,H),0); d=ImageDraw.Draw(T); y=520
     for l in("I have made such a mess of things","that I believe this to be the most","satisfactory solution for everybody","concerned."): d.text((180,y),l,font=F("Italianno-Regular.ttf",170),fill=240); y+=220
-    d.text((1050,y+240),"Goodbye now and thanks.",font=F("Italianno-Regular.ttf",120),fill=230); d.text((1300,y+400),"I. K.",font=F("Italianno-Regular.ttf",200),fill=240); ink(im,T,(24,28,62),.12,18).save(O("letter.jpg"),quality=94)
+    d.text((1050,y+240),"Goodbye now and thanks.",font=F("Italianno-Regular.ttf",120),fill=230); pen_I(T,1306,y+433,113); d.text((1395,y+400),". K.",font=F("Italianno-Regular.ttf",200),fill=240); ink(im,T,(24,28,62),.12,18).save(O("letter.jpg"),quality=94)
 def act():
     W,H=2000,2700; im=paper(W,H,(234,228,210),81,.10); L=Image.new("L",(W,H),0); d=ImageDraw.Draw(L); ctext(d,150,"[PUBLIC—No. 22—73d CONGRESS]",OS,60,W); ctext(d,300,"SECURITIES ACT","AbrilFatface-Regular.ttf",220,W); ctext(d,540,"OF 1933","AbrilFatface-Regular.ttf",220,W); ctext(d,830,"AN ACT",OB,110,W); d.line((800,985,1200,985),fill=255,width=4)
     column(d,190,1060,W-380,1500,"To provide full and fair disclosure of the character of securities sold in interstate and foreign commerce and through the mails, and to prevent frauds in the sale thereof, and for other purposes.¶ Be it enacted by the Senate and House of Representatives of the United States of America in Congress assembled, That this title may be cited as the Securities Act of 1933.¶ It shall be unlawful for any person, directly or indirectly, to make use of any means or instruments of transportation or communication in interstate commerce or of the mails to sell such security unless a registration statement is in effect.¶",62,lead=1.24); ink(im,L,(26,24,24),.2,19).save(O("act.jpg"),quality=94)

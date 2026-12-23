@@ -100,8 +100,20 @@ def spline_sig():
 BW,BH=3.6,3.6*1840/2600
 SGN="vec2 q_=(uv-P1.xy)/P1.zw; float m_=step(0.,q_.x)*step(q_.x,1.)*step(0.,q_.y)*step(q_.y,1.); if(m_>.5){ float a_=texture(tAux,q_,lodb).r; float w_=smoothstep(P0.x+.004,P0.x-.004,q_.x+(q_.y-.5)*.05); a_=smoothstep(.25,.7,a_)*w_; s.base=mix(s.base,vec3(.010,.014,.055),a_*.95); s.rough=mix(s.rough,mix(.34,.7,clamp((P0.x-q_.x)*3.,0.,1.)),a_); }"
 def bondM(k=0,prog=lambda t:1.3): return doc('bond.jpg',aux=A('papers','sig_boselli.png' if k==0 else 'sig_mosconi.png'),surface=SGN,p0=lambda t:(prog(t),0,0,0),p1=(.195,.665,.27,.155))
+SIGPATH=np.array([(40,330),(70,325),(108,200),(185,95),(262,100),(296,240),(322,328),(440,175),(560,92),(600,130),(634,262),(662,312),(692,240),(722,318),(764,242),(800,316),(868,205),(938,112),(966,190),(1000,112),(1030,215),(1060,300),(1140,300)],float)/(1100,420)   # height of the nib over each part of "G. Boselli"
+_sx=np.linspace(SIGPATH[0,0],SIGPATH[-1,0],600); _sy=np.interp(_sx,SIGPATH[:,0],SIGPATH[:,1]); _k=np.exp(-.5*(np.arange(-24,25)/8.)**2); _sy=np.convolve(np.pad(_sy,24,'edge'),_k/_k.sum(),'valid')
+def turn_to(a,b):
+    """rotation that takes direction a to direction b"""
+    a=a/np.linalg.norm(a); b=b/np.linalg.norm(b); v=np.cross(a,b); K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); m=np.eye(4); m[:3,:3]+=K+K@K/(1+a@b); return m
+PEN0=R('y',-34)@R('z',-34)@R('x',22)
 def _forge(s,wr):
-    s.add(sheet(BW,BH,.018,4),bondM(0,wr),T(0,.03,0)); u=lambda t:cl(wr(t)); pt=lambda t:np.array([(.195+.27*(.03+.94*u(t))-.5)*BW,.05,(.665+.155*(.47+.28*math.sin(u(t)*58)*math.exp(-u(t)*.4)*(1-.3*u(t)))-.5)*BH]); return pt
+    """the bond, and the nib's position on it: it follows the letters exactly where the ink appears"""
+    s.add(sheet(BW,BH,.018,4),bondM(0,wr),T(0,.03,0))
+    def pt(t,flat=0.):
+        w=float(cl(wr(t))); y=float(np.interp(w,_sx,_sy)); y=y+(.52-y)*flat; return np.array([(.195+.27*(w-(y-.5)*.05)-.5)*BW,.05,(.665+.155*y-.5)*BH])
+    def pose(t,off=(0,0,0)):   # the pen turns about the hand that holds it, so its tail hardly moves
+        o=np.array(off,float); tip=pt(t)+o; up=PEN0[:3,1]; grip=pt(t,.8)+o+up*.80; return T(*tip)@turn_to(up,grip-tip)@PEN0@S(.62)
+    return pt,pose
 @shot
 def s33():   # the king picks up a pen
     s=_desk(75.3,78.0,expo=.72); void(s,(0,0,0),-7); s.add(sheet(BW,BH,.018,4),bondM(0,lambda t:-.1),T(0,.03,0)); up=lambda t:s5(76.02,77.3,t)
@@ -110,13 +122,16 @@ def s33():   # the king picks up a pen
     s.cam=cam([(75.3,(1.75,.55,2.75),(.75,.18,1.0),dict(focus=2.0)),(76.6,(1.15,.62,2.75),(.45,.45,.85),dict(focus=2.05)),(78.0,(.35,.72,2.3),(.12,.62,.70),dict(focus=1.55))],shake=.003,fov=36,fstop=.50); return s
 @shot
 def s34():   # ...and forges Italian government bonds
-    s=_desk(77.3,81.7,expo=.70); s.center=(0,.3,0); s.radius=7; void(s,(0,0,0),-9); wr=lambda t:-.02+1.05*cl((t-77.62)/1.55) if t<79.3 else 1.1; pt=_forge(s,wr); lf=lambda t:ss(79.18,79.6,t); j=lambda t:math.sin(t*37)*.012*(1-lf(t))
-    nib_pen(s,lambda t:T(*(pt(t)+[.0+1.7*lf(t),.012+.9*lf(t),.7*lf(t)]))@R('y',-34+math.degrees(j(t)))@R('z',-34)@R('x',22)@S(.62))
+    s=_desk(77.3,81.7,expo=.70); s.center=(0,.3,0); s.radius=7; void(s,(0,0,0),-9); wr=lambda t:-.02+1.05*cl((t-77.62)/1.55) if t<79.3 else 1.1; pt,pose=_forge(s,wr); lf=lambda t:ss(79.18,79.6,t)
+    nib_pen(s,lambda t:pose(t,(1.7*lf(t),.012+.9*lf(t),.7*lf(t))))
     q=rs_(6); n=26; tx=q.uniform(-5.6,5.6,n); tz=q.uniform(-4.2,3.0,n); k=(np.abs(tx)<2.6)&(np.abs(tz)<2.0); tx[k]+=np.sign(tx[k]+.01)*3.0; ta=79.30+q.uniform(0,1.25,n); rr=np.radians(q.uniform(-28,28,n))
     for i in range(n): s.add(sheet(BW*.80,BH*.80,.03,i%5+1),bondM(i%2),(lambda t,i=i:(lambda e:M((tx[i]*(1+.6*(1-e)),.045+.006*i+2.6*(1-e)**1.5,tz[i]+2.4*(1-e)),(-38*(1-e),math.degrees(rr[i])+60*(1-e),24*(1-e))))(eout(ta[i]-.34,ta[i],t,2.))),vis=lambda t,i=i:t>ta[i]-.34)
     letters(s,"$100,000,000",'AbrilFatface-Regular.ttf',.92,.24,Mat(base=(.46,.012,.010),rough=.24,surface="s.rough=.20+.10*vn(opos.xy*20.); s.emit+=vec3(1.,.03,.015)*.05;"),M((.05,.08,1.15),(-38,-3,0)),[78.12+1.65+.045*i for i in range(12)],1.8,.22,.016)
     s.lights=[Light((-3.0,4.2,-2.4),(0,0,.2),(1.,.72,.40),11,.3,88,.7,ref=4.4),rim((4.6,3.0,3.0),(0,0,.3),p=6.,ref=5.)]; s.dust=[dust(300,(-3,.1,-2),(3,3,3))]
-    c0=pt(77.7); s.cam=cam([(77.3,(-1.25,1.05,1.65),(-.78,.05,.50),dict(focus=1.62)),(79.1,(-.05,1.20,1.75),(-.34,.05,.52),dict(focus=1.75)),(80.0,(.15,3.4,4.3),(0,.05,.35),dict(focus=5.0)),(81.7,(-.35,6.0,4.9),(0,0,.25),dict(focus=7.3))],shake=.003,hits=[(80.3,.25)],fov=40,fstop=.52); return s
+    kc=cam([(77.3,(-1.25,1.05,1.65),(-.78,.05,.50),dict(focus=1.62)),(79.1,(-.05,1.20,1.75),(-.34,.05,.52),dict(focus=1.75)),(80.0,(.15,3.4,4.3),(0,.05,.35),dict(focus=5.0)),(81.7,(-.35,6.0,4.9),(0,0,.25),dict(focus=7.3))],shake=.003,hits=[(80.3,.25)],fov=40,fstop=.52)
+    def follow(t):   # the lens holds the fresh ink beside the nib, then lets go as the camera rises
+        c=kc(t); e=np.asarray(c['eye'],float); f=np.asarray(c['at'],float)-e; d=float((pt(t,.8)-[.10,0,0]-e)@(f/np.linalg.norm(f))); k=float(ss(79.05,79.6,t)); c['focus']=d*(1-k)+c['focus']*k; return c
+    s.cam=follow; return s
 def _vault(s,ang,inside=True):
     st=dict(tex=A('tex','metal_plate_diff.jpg'),nrm=A('tex','metal_plate_nor.jpg'),arm=A('tex','metal_plate_arm.jpg')); W=6.4;H=4.2;D=7.
     for m,x in((grid(D,H).xf(R('y',90)),T(-W/2,H/2,0)),(grid(D,H).xf(R('y',-90)),T(W/2,H/2,0)),(grid(W,D,plane='xz').xf(R('x',180)),T(0,H,0))): s.add(m,Mat(**st,tile=(3,2,0,0),base=(.55,.56,.60),rough=.8),x)

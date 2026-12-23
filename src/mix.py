@@ -121,7 +121,7 @@ for i,t in enumerate((90.0,90.5,91.0,91.5,92.0,92.5,93.0)): H(t,"tick",-1-i*.7,1
 H(90.52,"gong",-11,.8,.3,.5,al="on",fo=2.); H(92.3,"wood_creak",-12,.75,-.3,.5); H(93.76,"im_heart",-1,.62,0,.8); H(93.78,"im_waves",-10,.7,0,.6); H(94.35,"door_creak",-14,.8,.2,.5)
 B(95.0,96.1,"fire_crack",-10,2,.2,.04,hi=5200); H(96.03,"wh_air",-13,1.7,.3,.2,hi=5000); H(96.05,"im_heart",-4,.55,0,.9)
 H(98.0,"wood_creak",-10,.8,-.2,.2); H(98.70,"wood_hit",-6,.6,0,.3,hi=1800); H(98.70,"im_heart",-5,.8,0,.3)
-for i in range(5): H(98.72+i*.17,["pap_big","pap_turn","pap_quick"][i%3],-6,1.0+.03*i,-.2+.1*i,.08)
+for i,t in enumerate((98.80,99.20)): H(t,"pap_big",[-5,-7][i],[1.,.92][i],.2-.3*i,.08,hi=6500)   # one per page
 for i in range(16): H(99.78+i*.072,["bag_drop","wood_hit","pap_slide"][i%3],-12+.25*i,.9+.03*i,(-1)**i*.4,.12)
 H(100.90,"rise_trailer",-7,1.3,0,.1,fo=.02); H(100.92,"metal_plate",-5,.6,0,.35); H(101.02,"im_epic",1,.95,0,.35)
 for t in(101.47,101.87): H(t,"drum_deep",-3,1.); 
